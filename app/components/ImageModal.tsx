@@ -9,6 +9,9 @@ const previewImageSizes = "(max-width: 768px) 180vw, 1200px";
 // Ask for the full-resolution file, so the zoomed image stays sharp.
 const zoomedImageSizes = "2924px";
 
+const arrowClass =
+  "z-20 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-sm transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 wide:fixed wide:top-1/2 wide:-translate-y-1/2";
+
 type ImageModalProps = {
   src: string;
   alt: string;
@@ -121,19 +124,58 @@ export default function ImageModal({
         className="relative z-10 max-h-[95dvh] max-w-[90vw]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div ref={frameRef} className={`relative z-10 ${zoomed ? "cursor-grab active:cursor-grabbing" : ""}`}>
-          <Image key={src} src={src} alt={alt} width={1200} height={900}
-            sizes={zoomed ? zoomedImageSizes : previewImageSizes} loading="eager" fetchPriority="high" draggable={false} style={imageStyle}
-            className="max-h-[70dvh] w-auto max-w-[90vw] rounded-xl object-contain motion-reduce:!transition-none" />
+        {/* Reserve the height of a 3:2 image, so the arrows stay put while the next one loads. */}
+        <div className="flex min-h-[min(60vw,70dvh)] items-center justify-center">
+          <div ref={frameRef} className={`relative z-10 ${zoomed ? "cursor-grab active:cursor-grabbing" : ""}`}>
+            <Image key={src} src={src} alt={alt} width={1200} height={900}
+              sizes={zoomed ? zoomedImageSizes : previewImageSizes} loading="eager" fetchPriority="high" draggable={false} style={imageStyle}
+              className="max-h-[70dvh] w-auto max-w-[90vw] rounded-xl object-contain motion-reduce:!transition-none" />
+          </div>
         </div>
 
-        {/* Image name label */}
-        <div className={`mt-4 flex items-center justify-center gap-3 text-[10px] uppercase tracking-[0.28em] text-white/40 ${zoomed ? "opacity-0" : ""}`}>
-          <p id="gallery-dialog-title">{alt}</p>
-          <span aria-hidden>·</span>
-          <span aria-label={`${currentPosition} / ${total}`}>
-            {currentPosition} / {total}
-          </span>
+        {/* Arrows sit below the image, or beside it when the screen is wide enough. */}
+        <div className="mx-auto mt-4 flex w-[min(20rem,90vw)] items-center justify-between gap-3 wide:w-auto">
+          <button
+            type="button"
+            aria-hidden={zoomed}
+            tabIndex={zoomed ? -1 : undefined}
+            onClick={(event) => {
+              event.stopPropagation();
+              onPrevious();
+            }}
+            className={`${arrowClass} wide:left-5 wide:lg:left-8 ${zoomed ? "pointer-events-none opacity-0" : ""}`}
+            aria-label={lang === "mk" ? "Претходен модел" : "Previous model"}
+            aria-keyshortcuts="ArrowLeft"
+          >
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+
+          <div className={`flex flex-1 items-center justify-center gap-3 text-[10px] uppercase tracking-[0.28em] text-white/60 ${zoomed ? "opacity-0" : ""}`}>
+            <p id="gallery-dialog-title" className="text-center">{alt}</p>
+            <span aria-hidden>·</span>
+            <span className="whitespace-nowrap" aria-label={`${currentPosition} / ${total}`}>
+              {currentPosition} / {total}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            aria-hidden={zoomed}
+            tabIndex={zoomed ? -1 : undefined}
+            onClick={(event) => {
+              event.stopPropagation();
+              onNext();
+            }}
+            className={`${arrowClass} wide:right-5 wide:lg:right-8 ${zoomed ? "pointer-events-none opacity-0" : ""}`}
+            aria-label={lang === "mk" ? "Следен модел" : "Next model"}
+            aria-keyshortcuts="ArrowRight"
+          >
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="m9 6 6 6-6 6" />
+            </svg>
+          </button>
         </div>
         <p className={`mt-2 text-center text-[9px] tracking-[0.12em] text-white/60 ${zoomed ? "opacity-0" : ""}`}>
           <span className="sm:hidden">
@@ -148,40 +190,6 @@ export default function ImageModal({
           </span>
         </p>
       </div>
-
-      <button
-        type="button"
-        aria-hidden={zoomed}
-        tabIndex={zoomed ? -1 : undefined}
-        onClick={(event) => {
-          event.stopPropagation();
-          onPrevious();
-        }}
-        className={`absolute left-3 top-1/2 z-20 flex ${zoomed ? "pointer-events-none opacity-0" : ""} h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 sm:left-5 md:left-8`}
-        aria-label={lang === "mk" ? "Претходен модел" : "Previous model"}
-        aria-keyshortcuts="ArrowLeft"
-      >
-        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="m15 18-6-6 6-6" />
-        </svg>
-      </button>
-
-      <button
-        type="button"
-        aria-hidden={zoomed}
-        tabIndex={zoomed ? -1 : undefined}
-        onClick={(event) => {
-          event.stopPropagation();
-          onNext();
-        }}
-        className={`absolute right-3 top-1/2 z-20 flex ${zoomed ? "pointer-events-none opacity-0" : ""} h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 sm:right-5 md:right-8`}
-        aria-label={lang === "mk" ? "Следен модел" : "Next model"}
-        aria-keyshortcuts="ArrowRight"
-      >
-        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="m9 6 6 6-6 6" />
-        </svg>
-      </button>
 
       {/* Close button */}
       <button

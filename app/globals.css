@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Landscape screens with free space on both sides of a full-screen image. */
+@custom-variant wide (@media (min-aspect-ratio: 3/2));
+
 :root{--gold:#d9a84e;--gold2:#f1c56e;--ink:#090b0c;--panel:#111416;--line:#303235}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#090b0c;color:#f6f3ed;font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}a{text-decoration:none;color:inherit}
 .site-nav{height:76px;position:fixed;z-index:50;inset:0 0 auto;display:flex;align-items:center;padding:0 3.2vw;background:rgba(6,8,9,.94);border-bottom:1px solid #242628;backdrop-filter:blur(16px)}
