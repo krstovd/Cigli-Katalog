@@ -164,7 +164,7 @@ export async function POST(request: Request) {
       return badRequest();
     }
 
-    const payload = parseContactPayload(await request.json(), now);
+    const payload = parseContactPayload(await request.json());
     if (!payload) {
       return badRequest();
     }

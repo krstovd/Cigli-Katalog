@@ -28,7 +28,7 @@ export default function Contact() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    startedAt.current = Date.now();
+    startedAt.current = performance.now();
   }, []);
 
   useEffect(() => {
@@ -58,14 +58,14 @@ export default function Contact() {
           topic: data.get("topic"),
           message: data.get("message"),
           website: data.get("website"),
-          startedAt: startedAt.current,
+          elapsedMs: performance.now() - startedAt.current,
           lang,
         }),
       });
       if (response.ok) {
         setStatus("success");
         form.reset();
-        startedAt.current = Date.now();
+        startedAt.current = performance.now();
         return;
       }
       setStatus("error");

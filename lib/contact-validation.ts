@@ -21,7 +21,6 @@ const LIMITS = {
 } as const;
 
 const MIN_FORM_COMPLETION_MS = 1_500;
-const MAX_FORM_AGE_MS = 2 * 60 * 60 * 1000;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CONTROL_CHARACTER_PATTERN = /[\u0000-\u001F\u007F]/;
 
@@ -47,24 +46,19 @@ function isStringWithinLimit(
   );
 }
 
-export function parseContactPayload(
-  body: unknown,
-  now = Date.now()
-): ContactPayload | null {
+export function parseContactPayload(body: unknown): ContactPayload | null {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return null;
   }
 
-  const { firstName, lastName, email, topic, message, website, startedAt, lang } =
+  const { firstName, lastName, email, topic, message, website, elapsedMs, lang } =
     body as Record<string, unknown>;
-  const completionTime =
-    typeof startedAt === "number" ? now - startedAt : Number.NaN;
 
   if (
     website !== "" ||
-    !Number.isFinite(completionTime) ||
-    completionTime < MIN_FORM_COMPLETION_MS ||
-    completionTime > MAX_FORM_AGE_MS ||
+    typeof elapsedMs !== "number" ||
+    !Number.isFinite(elapsedMs) ||
+    elapsedMs < MIN_FORM_COMPLETION_MS ||
     !isStringWithinLimit(firstName, 2, LIMITS.name) ||
     CONTROL_CHARACTER_PATTERN.test(firstName) ||
     !isStringWithinLimit(lastName, 2, LIMITS.name) ||
