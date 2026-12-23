@@ -87,6 +87,7 @@ export default function ImageModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="gallery-dialog-title"
+      data-lenis-prevent
     >
       {/* Backdrop */}
       <div
