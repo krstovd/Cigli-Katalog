@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     title: "Каталог на декоративни гипсени цигли | Zmaga Cigli",
     description: "Откријте 47+ модели декоративни гипсени цигли со различни текстури, бои и стилови.",
     url: "/catalog",
-    images: [{ url: "/images/catalog-hero-virtus-v3.webp", width: 1536, height: 1024, alt: "Каталог на Zmaga декоративни гипсени цигли" }],
+    images: [{ url: "/images/catalog-hero-virtus-v3.webp", width: 1774, height: 887, alt: "Каталог на Zmaga декоративни гипсени цигли" }],
   },
   twitter: {
     card: "summary_large_image",

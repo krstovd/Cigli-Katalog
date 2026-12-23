@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     title: "Инспирација со декоративни цигли | Zmaga Cigli",
     description: "Погледнете како декоративните гипсени цигли Zmaga го трансформираат секој простор.",
     url: "/inspiration",
-    images: [{ url: "/images/inspiration/final-rooms/living-arena-final.webp", width: 1536, height: 1024, alt: "Ентериер со Zmaga декоративни цигли" }],
+    images: [{ url: "/images/inspiration/final-rooms/living-arena-final.webp", width: 1672, height: 941, alt: "Ентериер со Zmaga декоративни цигли" }],
   },
   twitter: { card: "summary_large_image", images: ["/images/inspiration/final-rooms/living-arena-final.webp"] },
 };
