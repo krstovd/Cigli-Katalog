@@ -69,7 +69,7 @@ export default function CatalogClient({ images }: { images: string[] }) {
           const model = imageName(src);
           const localizedSrc = lang === "en" ? `/images/en/${model}.webp` : src;
           const liked = favorites.includes(model);
-          return <article className="catalog-card" key={src} role="button" tabIndex={0} aria-label={`${lang === "mk" ? "Отвори модел" : "Open model"} ${model}`} onClick={() => setSelected(src)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelected(src); } }}>
+          return <article className="catalog-card" key={src} role="button" tabIndex={0} aria-label={`${lang === "mk" ? "Отвори модел" : "Open model"} ${model}`} onClick={() => setSelected(src)} onKeyDown={(event) => { if (event.target !== event.currentTarget) return; if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelected(src); } }}>
             <div className="catalog-card-image"><Image src={localizedSrc} alt={model} fill sizes={view === "grid" ? "(max-width: 700px) 50vw, (max-width: 1100px) 33vw, 20vw" : "260px"}/><button type="button" className={liked ? "favorite active" : "favorite"} onClick={(event) => { event.stopPropagation(); toggleFavorite(model); }} aria-label={labels.favorite} aria-pressed={liked}><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg></button></div>
             <div className="catalog-card-copy"><b>{model}</b><small>{labels.description}</small><span><strong>{labels.unit}</strong><i>→</i></span></div>
           </article>;
