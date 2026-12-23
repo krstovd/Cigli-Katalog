@@ -131,7 +131,7 @@ export default function Contact() {
           <p className="eyebrow">{en ? "WRITE TO US" : "ПИШЕТЕ НИ"}</p>
           <h2>{en ? "Send a message" : "Испратете порака"}</h2>
           <p className="form-intro">{en ? "Complete the form and we will contact you as soon as possible." : "Пополнете го формуларот и ќе ве контактираме што е можно побрзо."}</p>
-          <input type="hidden" name="website" value="" readOnly />
+          <label className="honeypot" aria-hidden="true">Website<input type="text" name="website" tabIndex={-1} autoComplete="off" /></label>
           <div className="form-two">
             <label>{en ? "First name" : "Име"}<input name="firstName" placeholder={en ? "Your first name" : "Вашето име"} minLength={2} maxLength={60} required /></label>
             <label>{en ? "Last name" : "Презиме"}<input name="lastName" placeholder={en ? "Your last name" : "Вашето презиме"} minLength={2} maxLength={60} required /></label>

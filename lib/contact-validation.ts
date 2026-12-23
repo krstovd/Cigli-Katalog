@@ -88,6 +88,16 @@ export function parseContactPayload(
   };
 }
 
+/** Maps aliases of one mailbox ("+tag", Gmail dots) to a single address. */
+export function normalizeRecipient(email: string): string {
+  const [localPart, domain] = email.trim().toLowerCase().split("@");
+  const mailbox = localPart.split("+")[0] || localPart;
+  const isGmail = domain === "gmail.com" || domain === "googlemail.com";
+  return isGmail
+    ? `${mailbox.replaceAll(".", "")}@gmail.com`
+    : `${mailbox}@${domain}`;
+}
+
 export function escapeHtml(value: string): string {
   return value.replace(
     /[&<>"']/g,

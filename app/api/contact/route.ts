@@ -1,9 +1,11 @@
+import { createHash } from "node:crypto";
 import { Resend } from "resend";
 import { NextResponse } from "next/server";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 import {
   escapeHtml,
+  normalizeRecipient,
   parseContactPayload,
   TOPIC_LABELS,
   TOPIC_LABELS_EN,
@@ -11,6 +13,7 @@ import {
 
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
+const AUTO_REPLY_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 const redisUrl =
   process.env.UPSTASH_REDIS_REST_KV_REST_API_URL ||
@@ -31,6 +34,15 @@ const sharedRateLimit =
       })
     : null;
 
+const autoReplyRedis =
+  redisUrl && redisToken
+    ? new Redis({
+        url: redisUrl,
+        token: redisToken,
+        signal: () => AbortSignal.timeout(1_500),
+      })
+    : null;
+
 type RateLimitEntry = {
   count: number;
   resetAt: number;
@@ -47,19 +59,24 @@ function getClientIp(request: Request): string {
   );
 }
 
-function isLocallyRateLimited(identifier: string, now: number): boolean {
+function isLocallyRateLimited(
+  identifier: string,
+  now: number,
+  maxRequests = RATE_LIMIT_MAX_REQUESTS,
+  windowMs = RATE_LIMIT_WINDOW_MS
+): boolean {
   const existing = rateLimitStore.get(identifier);
 
   if (!existing || existing.resetAt <= now) {
     rateLimitStore.set(identifier, {
       count: 1,
-      resetAt: now + RATE_LIMIT_WINDOW_MS,
+      resetAt: now + windowMs,
     });
     return false;
   }
 
   existing.count += 1;
-  return existing.count > RATE_LIMIT_MAX_REQUESTS;
+  return existing.count > maxRequests;
 }
 
 async function checkRateLimit(
@@ -85,6 +102,31 @@ async function checkRateLimit(
     limited: isLocallyRateLimited(identifier, now),
     retryAfter: RATE_LIMIT_WINDOW_MS / 1000,
   };
+}
+
+/** Allows one auto-reply per recipient per window. Addresses are stored hashed. */
+async function claimAutoReply(email: string, now: number): Promise<boolean> {
+  const hash = createHash("sha256")
+    .update(normalizeRecipient(email))
+    .digest("hex");
+  const key = `zmaga:auto-reply:${hash}`;
+
+  if (autoReplyRedis) {
+    try {
+      const result = await autoReplyRedis.set(key, 1, {
+        nx: true,
+        px: AUTO_REPLY_WINDOW_MS,
+      });
+      return result === "OK";
+    } catch (error) {
+      console.error(
+        "Shared auto-reply limiter is unavailable; using local fallback:",
+        error
+      );
+    }
+  }
+
+  return !isLocallyRateLimited(key, now, 1, AUTO_REPLY_WINDOW_MS);
 }
 
 function cleanExpiredRateLimits(now: number): void {
@@ -186,11 +228,16 @@ export async function POST(request: Request) {
       );
     }
 
+    if (!(await claimAutoReply(email, now))) {
+      return NextResponse.json({ success: true });
+    }
+
+    // The recipient address is unverified, so never echo visitor-supplied text here.
     const autoReply = lang === "en"
       ? {
           brand: "",
           subject: "We received your message",
-          greeting: `Hello ${safeFirstName},`,
+          greeting: "Hello,",
           confirmation: "Thank you for contacting Zmaga Cigli. We have received your message and will get back to you as soon as possible.",
           summary: "Your inquiry",
           closing: "Kind regards,",
@@ -200,7 +247,7 @@ export async function POST(request: Request) {
       : {
           brand: "",
           subject: "Ја примивме вашата порака",
-          greeting: `Здраво ${safeFirstName},`,
+          greeting: "Здраво,",
           confirmation: "Ви благодариме што контактиравте со Змага Цигли. Ја примивме вашата порака и ќе ви одговориме во најкраток можен рок.",
           summary: "Вашето барање",
           closing: "Со почит,",
@@ -215,7 +262,6 @@ export async function POST(request: Request) {
         <p>${autoReply.confirmation}</p>
         <div style="margin:24px 0;padding:18px;border-left:4px solid #b68a3a;background:#f7f5f1">
           <strong>${autoReply.summary}: ${topicLabel}</strong>
-          <p style="margin-bottom:0">${safeMessage}</p>
         </div>
         <p>${autoReply.closing}<br><strong>${autoReply.team}</strong></p>
         <p style="margin-top:28px;font-size:12px;color:#666">${autoReply.note}</p>
@@ -227,7 +273,6 @@ export async function POST(request: Request) {
       autoReply.confirmation,
       "",
       `${autoReply.summary}: ${topicLabel}`,
-      message,
       "",
       autoReply.closing,
       autoReply.team,

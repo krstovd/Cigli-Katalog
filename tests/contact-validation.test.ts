@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { escapeHtml, parseContactPayload } from "../lib/contact-validation.ts";
+import {
+  escapeHtml,
+  normalizeRecipient,
+  parseContactPayload,
+} from "../lib/contact-validation.ts";
 
 const now = 2_000_000;
 
@@ -46,6 +50,12 @@ test("rejects invalid email, topic and short messages", () => {
 
 test("normalizes unsupported languages to Macedonian", () => {
   assert.equal(parseContactPayload({ ...validPayload(), lang: "de" }, now)?.lang, "mk");
+});
+
+test("treats aliases of one mailbox as the same auto-reply recipient", () => {
+  assert.equal(normalizeRecipient(" Ana+1@Example.com "), "ana@example.com");
+  assert.equal(normalizeRecipient("a.n.a+x@googlemail.com"), "ana@gmail.com");
+  assert.equal(normalizeRecipient("a.na@example.com"), "a.na@example.com");
 });
 
 test("escapes HTML used in notification and auto-reply emails", () => {
